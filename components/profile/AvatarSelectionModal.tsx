@@ -4,13 +4,13 @@ import {
   Text,
   TouchableOpacity,
   Modal,
-  useWindowDimensions,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider} from 'react-native-safe-area-context';
 import api from '../../api';
 
+import { usePhoneFrame } from  "../../lib/layout"
 
 import { AVATARS } from './avatarConfig';
 
@@ -38,7 +38,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
   onClose,
   onAvatarSelected,
 }) => {
-  const { height } = useWindowDimensions();
+  const { height } = usePhoneFrame();
   const avatarHeight = Math.min(400, height * 0.45);
 
 
@@ -97,7 +97,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
   };
 
   const AvatarComponent = AVATARS[currentIndex].component;
-
+  const frame = usePhoneFrame();
   return (
    <Modal
       visible={visible}
@@ -105,70 +105,73 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
       presentationStyle="fullScreen"
       onRequestClose={onClose}
     >
-      <SafeAreaProvider>
-        <SafeAreaView style={styles.screen}>
-          <View style={styles.header}>
-            <Text style={styles.headerText}>
-              Choose your avatar!
-            </Text>
-          </View>
-
-          {/* Choose an avatar */}
-          <View style={styles.selector}>
-            <TouchableOpacity 
-              onPress={handlePreviousAvatar}
-              disabled={isUpdating}
-              style={styles.arrowButton}
-              >
-                <Text style={styles.arrow}>‹</Text>
-            </TouchableOpacity>
-            <View style={styles.avatar}>
-              <AvatarComponent
-                width="100%"
-                height={avatarHeight}
-              />
+      <View style = {{flex:1, backgroundColor: "#000", alignItems: "center"}}>
+        <SafeAreaProvider style={{ flex: 1, width: frame.width}}>
+          <SafeAreaView style={styles.screen}>
+            <View style={styles.header}>
+              <Text style={styles.headerText}>
+                Choose your avatar!
+              </Text>
             </View>
-            <TouchableOpacity 
-              onPress={handleNextAvatar}
-              disabled={isUpdating}
-              style={styles.arrowButton}
-              >
-                <Text style={styles.arrow}>›</Text>
-            </TouchableOpacity>
-          </View>
 
-          {/* Handle errors */}
-          {error && (
-            <Text style={{textAlign: "center", color: "#f80000ff"}}>{error}</Text>
-          )}
-          
-          {/* Save Avatar */}
-          <TouchableOpacity 
-            onPress={handleSelect}
-            disabled={isUpdating}
-            style={[styles.saveButton,
-              isUpdating && styles.disabled,
-            ]}
-            >
-              {isUpdating? (
-                <ActivityIndicator color= "#1d1ab5ff"/>
-              ) : (
-                <Text style={styles.buttonText}>
-                  Save Avatar
-                </Text>
-              )}
-            </TouchableOpacity>
+            {/* Choose an avatar */}
+            <View style={styles.selector}>
+              <TouchableOpacity 
+                onPress={handlePreviousAvatar}
+                disabled={isUpdating}
+                style={styles.arrowButton}
+                >
+                  <Text style={styles.arrow}>‹</Text>
+              </TouchableOpacity>
+              <View style={styles.avatar}>
+                <AvatarComponent
+                  width="100%"
+                  height={avatarHeight}
+                />
+              </View>
+              <TouchableOpacity 
+                onPress={handleNextAvatar}
+                disabled={isUpdating}
+                style={styles.arrowButton}
+                >
+                  <Text style={styles.arrow}>›</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Handle errors */}
+            {error && (
+              <Text style={{textAlign: "center", color: "#f80000ff"}}>{error}</Text>
+            )}
             
-          {/* Close button */}
-          <TouchableOpacity
-            onPress={onClose}
-            disabled={isUpdating}
-            style={styles.cancelButton}
-          >
-            <Text style={styles.buttonText}>Cancel</Text>
-          </TouchableOpacity>
-        </SafeAreaView>
-      </SafeAreaProvider>
+            {/* Save Avatar */}
+            <TouchableOpacity 
+              onPress={handleSelect}
+              disabled={isUpdating}
+              style={[styles.saveButton,
+                isUpdating && styles.disabled,
+              ]}
+              >
+                {isUpdating? (
+                  <ActivityIndicator color= "#1d1ab5ff"/>
+                ) : (
+                  <Text style={styles.buttonText}>
+                    Save Avatar
+                  </Text>
+                )}
+              </TouchableOpacity>
+              
+            {/* Close button */}
+            <TouchableOpacity
+              onPress={onClose}
+              disabled={isUpdating}
+              style={styles.cancelButton}
+            >
+              <Text style={styles.buttonText}>Cancel</Text>
+            </TouchableOpacity>
+          </SafeAreaView>
+        </SafeAreaProvider>
+      </View>
+      
     </Modal>
   );
 

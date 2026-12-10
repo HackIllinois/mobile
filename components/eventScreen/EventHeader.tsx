@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
-import { getConstrainedWidth } from "../../lib/layout";
+import { getPhoneFrame } from "../../lib/layout";
 
-const SCREEN_WIDTH = getConstrainedWidth();
+const { width: SCREEN_WIDTH }= getPhoneFrame();
 const dayImage = require("../../assets/event/day.png");
 const selectedDayImage = require("../../assets/event/selectedDay.png");
 const savedEventsImage = require("../../assets/event/savedEventsFilter.png");

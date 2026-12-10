@@ -8,6 +8,8 @@ import {
   View,
 } from "react-native";
 
+import { usePhoneFrame } from "../../lib/layout"
+
 export type EventModalStatus = "upcoming" | "live" | "closing" | "ended";
 
 export interface EventModalData {
@@ -35,6 +37,7 @@ interface EventInfoModalProps {
 
 
 export default function EventInfoModal({ visible, event, onClose, onViewDetails }: EventInfoModalProps) {
+  const frame = usePhoneFrame();
   if (!visible || !event) return null;
 
   const statusLabel =
@@ -67,7 +70,7 @@ export default function EventInfoModal({ visible, event, onClose, onViewDetails 
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={styles.root}>
+      <View style={[styles.root, {width: frame.width, alignSelf: "center"}]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose}/>
         <View style={styles.sheetWrap}>
           <View style={styles.sheet}>

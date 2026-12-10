@@ -1,8 +1,11 @@
 export const MAX_APP_WIDTH = 500;
 
-import { Dimensions } from "react-native";
+import { Dimensions, useWindowDimensions } from "react-native";
 
-export const getConstrainedWidth = () => {
-  const { width } = Dimensions.get("window");
-  return Math.min(width, MAX_APP_WIDTH);
-}
+const toPhoneFrame = ({ width, height }: { width: number, height: number }) =>({
+  height,
+  width: width <= MAX_APP_WIDTH ? width : Math.min(width, height * 9/19.5), 
+});
+export const getPhoneFrame = () => toPhoneFrame(Dimensions.get("window"));
+//to ensure rotation on tablet allows rerendering
+export const usePhoneFrame = () => toPhoneFrame(useWindowDimensions());

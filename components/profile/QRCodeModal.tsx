@@ -1,6 +1,6 @@
 import React, { useEffect, useState} from 'react';
 import { View, TouchableOpacity, Pressable, Modal, ActivityIndicator, useWindowDimensions, Text } from 'react-native';
-import { MAX_APP_WIDTH } from '../../lib/layout';
+import { MAX_APP_WIDTH, usePhoneFrame } from '../../lib/layout';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import QRCode from 'react-native-qrcode-svg';
@@ -29,7 +29,7 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({
   cooldownStartedAt,
   qrError
 }) => {
-  const { width: windowWidth, height } = useWindowDimensions();
+  const { width: windowWidth, height } = usePhoneFrame();
   const width = Math.min(windowWidth, MAX_APP_WIDTH);
   const [remainingTime, setRemainingTime] = useState(0);
 
@@ -48,6 +48,7 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({
     const timer = setInterval(updateTimer, 250);
     return () => clearInterval(timer);
   }, [visible, cooldownStartedAt, refreshCooldown])
+
 
   const figmaWidth = 393;
   const figmaHeight = 852;
@@ -83,6 +84,8 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({
           justifyContent: 'flex-start',
           alignItems: 'center',
           paddingTop: scaleHeight(130),
+          width: windowWidth,
+          alignSelf: 'center',
         }}
         onPress={onClose}
       >

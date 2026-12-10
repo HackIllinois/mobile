@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import CheckMark from '../../assets/qr-scanner/check-mark.svg';
 import OkButton from '../../assets/qr-scanner/ok-button.svg';
+import { usePhoneFrame } from '../../lib/layout';
 
 export interface ScanResult {
   status: 'success' | 'error';
@@ -20,8 +21,8 @@ interface ScanResultModalProps {
 }
 
 export function ScanResultModal({ visible, onClose, result }: ScanResultModalProps) {
+  const frame = usePhoneFrame();
   if (!result) return null;
-
   const { status, message, eventName, pointsEarned } = result;
   const isSuccess = status === 'success';
 
@@ -32,7 +33,7 @@ export function ScanResultModal({ visible, onClose, result }: ScanResultModalPro
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={modalStyles.modalContainer}>
+      <View style={[modalStyles.modalContainer, {width: frame.width, alignSelf: "center"}]}>
         <View style={modalStyles.modalContent}>
           {isSuccess ? (
             <View style={modalStyles.successContent}>
@@ -129,7 +130,7 @@ export function EventSelectModal({
   error,
 }: EventSelectModalProps) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
+  const frame = usePhoneFrame();
   const eventDates = useMemo(() => {
     const dateSet = new Map<string, string>();
     events.forEach((event) => {
@@ -168,7 +169,7 @@ export function EventSelectModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={modalStyles.modalContainer}>
+      <View style={[modalStyles.modalContainer, {width: frame.width, alignSelf: "center"}]}>
         <View style={[modalStyles.modalContent, { maxHeight: '70%' }]}>
           <Text style={modalStyles.eventSelectTitle}>SELECT EVENT</Text>
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Animated, Easing, View, StyleSheet, ImageBackground } from "react-native";
+import { Animated, Easing, View, StyleSheet, ImageBackground, useWindowDimensions } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
@@ -282,7 +282,8 @@ function AnimationInitializer() {
   return null;
 }
 
-import { MAX_APP_WIDTH } from "../lib/layout";
+import { MAX_APP_WIDTH, usePhoneFrame } from "../lib/layout";
+import DuoNotice, { isDuo } from "../components/DuoNotice";
 
 const styles = StyleSheet.create({
   backgroundImage: {
@@ -294,14 +295,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   innerContainer: {
-    flex: 1,
-    width: '100%',
-    maxWidth: MAX_APP_WIDTH,
     overflow: 'hidden',
   },
 });
 
 export default function RootLayout() {
+  const frame = usePhoneFrame();
+  const { width } = useWindowDimensions();
+  if(isDuo && width > MAX_APP_WIDTH) return <DuoNotice/>;
   return (
     <ImageBackground 
       source={require("../assets/duels/duels-background.png")} 
@@ -309,7 +310,7 @@ export default function RootLayout() {
       resizeMode="cover"
     >
       <View style={styles.outerContainer}>
-        <View style={styles.innerContainer}>
+        <View style={[styles.innerContainer, frame]}>
           <QueryClientProvider client={queryClient}>
             <AnimationProvider>
               <AnimationInitializer />
