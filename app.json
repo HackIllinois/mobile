@@ -40,7 +40,7 @@
         {
           "image": "./assets/splash_screen.png",
           "resizeMode": "cover",
-          "backgroundColor": "#11104A",
+          "backgroundColor": "#48331D",
           "ios": {
             "enableFullScreenImage_legacy": true
           }
