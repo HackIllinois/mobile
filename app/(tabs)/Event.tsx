@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
-  Dimensions,
   Pressable,
   TouchableOpacity,
   Animated,
@@ -30,6 +29,7 @@ import { useSavedEvents } from '../../lib/fetchSavedEvents';
 import { useMentorOfficeHours } from '../../lib/fetchMentorOfficeHours';
 import { useMentorProfiles } from '../../lib/fetchMentorProfiles';
 import { Event } from '../../types';
+import { getPhoneFrame } from '../../lib/layout';
 import { useStaffShifts } from '../../lib/fetchStaffShifts';
 import * as SecureStore from 'expo-secure-store';
 
@@ -51,7 +51,7 @@ type MentorshipSession = {
 };
 
 // --- Constants ---
-const { height } = Dimensions.get('window');
+const { height } = getPhoneFrame();
 const HEADER_HEIGHT_EXPANDED = 145; 
 const TABS_HEIGHT = 60;
 

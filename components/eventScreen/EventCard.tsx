@@ -4,13 +4,15 @@ import { Event } from '../../types';
 import SavedIcon from '../../assets/event/Saved.svg';
 import UnsavedIcon from '../../assets/event/Unsaved.svg';
 
+import { getPhoneFrame } from '../../lib/layout';
+
 const RegularEventCard = require('../../assets/event/EventCard.png');
 const ExpiredEvent = require('../../assets/event/ExpiredEventCard.png');
 const ActiveEvent = require('../../assets/event/ActiveEventCard.png');
 
 
 // --- SIZING LOGIC ---
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = getPhoneFrame();
 
 // 1. Define the width based on device screen (with margins)
 const CARD_MARGIN = 20;

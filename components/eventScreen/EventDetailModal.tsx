@@ -12,7 +12,7 @@ import {
 import { Event } from '../../types';
 import Saved from "../../assets/event/Saved.svg";
 import Unsaved from "../../assets/event/Unsaved.svg";
-
+import { usePhoneFrame } from "../../lib/layout";
 
 interface FullScreenModalProps {
   visible: boolean;
@@ -34,7 +34,7 @@ const formatTime = (timestamp: number): string => {
 
 export default function EventDetailModal({ visible, event, onClose, handleSave, saved }: FullScreenModalProps) {
   const [isMapFullScreen, setIsMapFullScreen] = useState(false);
-
+  const frame = usePhoneFrame();
   if (!event) return null;
 
   return (
@@ -44,7 +44,7 @@ export default function EventDetailModal({ visible, event, onClose, handleSave, 
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, {width: frame.width, alignSelf: "center"}]}>
         <Pressable style={styles.backdropPressable} onPress={onClose} />
         
         {/* WRAPPER: Max Width prevents stretching on iPad */}
@@ -121,20 +121,23 @@ export default function EventDetailModal({ visible, event, onClose, handleSave, 
           animationType="slide"
           onRequestClose={() => setIsMapFullScreen(false)}
         >
-          <View style={styles.fullScreenContainer}>
-            <TouchableOpacity 
-              style={styles.fullScreenCloseButton} 
-              onPress={() => setIsMapFullScreen(false)}
-            >
-              <Text style={styles.fullScreenCloseText}>✕ Close</Text>
-            </TouchableOpacity>
-            
-            <Image
-              source={{ uri: event.mapImageUrl }}
-              style={styles.fullScreenImage}
-              resizeMode="contain"
-            />
+          <View style = {{flex: 1, backgroundColor: "#000", alignItems: "center"}}>
+            <View style={[styles.fullScreenContainer, {width: frame.width }]}>
+              <TouchableOpacity 
+                style={styles.fullScreenCloseButton} 
+                onPress={() => setIsMapFullScreen(false)}
+              >
+                <Text style={styles.fullScreenCloseText}>✕ Close</Text>
+              </TouchableOpacity>
+              
+              <Image
+                source={{ uri: event.mapImageUrl }}
+                style={styles.fullScreenImage}
+                resizeMode="contain"
+              />
+            </View>
           </View>
+          
         </Modal>
       )}
     </Modal>

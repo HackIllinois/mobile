@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Pressable } from 'react-native';
 import { Event } from '../../types';
+import { usePhoneFrame } from "../../lib/layout";
 
 interface MenuModalProps {
   visible: boolean;
@@ -8,10 +9,10 @@ interface MenuModalProps {
 }
 
 export default function MenuModal({ visible, event, onClose }: MenuModalProps) {  
+  const frame = usePhoneFrame();
   if (!event) {
     return null;
   }
-
   return (
     <Modal
       visible={visible}
@@ -20,7 +21,7 @@ export default function MenuModal({ visible, event, onClose }: MenuModalProps) {
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, {width: frame.width, alignSelf: "center"}]}>
         <Pressable style={styles.backdropPressable} onPress={onClose} />  
         <View style={styles.cardWrapper}>
             <View style={styles.mainCard}>

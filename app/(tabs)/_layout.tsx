@@ -87,7 +87,7 @@ export default function Layout() {
         </Tabs>
 
         {/* Header */}
-        <View style={[styles.headerRow, { top: insets.top }]}>
+        <View style={[styles.headerRow, { top: insets.top, right: 10 + insets.right }]}>
           {title ? (
             <View style={{ marginTop: -6 }}>
               <Text style={styles.headerTitle}>{title}</Text>

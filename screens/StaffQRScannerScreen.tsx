@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Text, View, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCameraPermissions, BarcodeScanningResult } from 'expo-camera';
 import axios, { AxiosResponse } from 'axios';
@@ -13,6 +13,8 @@ import {
   EventSelectModal,
   ScanResult
 } from '../components/qr scanner/ScanModals';
+
+import { getPhoneFrame } from "../lib/layout";
 
 // Helper Function to extract token from scanned QR code data
 const extractTokenFromUrl = (urlString: string): string => {
@@ -106,7 +108,7 @@ interface ShopRedeemSuccessData {
   items: ShopItem[];
 }
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = getPhoneFrame();
 
 export default function StaffQRScannerScreen() {
     const [permission, requestPermission] = useCameraPermissions();

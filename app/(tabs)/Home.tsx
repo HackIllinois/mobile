@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, Dimensions} from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
@@ -7,6 +7,7 @@ import EventItem from "../../components/home/EventItem";
 import EventInfoModal, { EventModalData } from "../../components/home/EventInfoModal";
 import { getTimeRemaining } from "../../components/home/countdown";
 import { useEvents } from "../../lib/fetchEvents";
+import { getPhoneFrame } from "../../lib/layout";
 
 const CheckInPng = require("../../assets/home/event_active-png.png");
 const ScavengerPng = require("../../assets/home/event_active-png.png");
@@ -16,8 +17,7 @@ const ShowcasePng = require("../../assets/home/event_active-png.png");
 const ClosingPng = require("../../assets/home/event_active-png.png");
 
 
-const window = Dimensions.get("window");
-const height = window.height;
+const height = getPhoneFrame().height;
 
 export type StageKey =
   | "checkin"

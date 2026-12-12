@@ -4,9 +4,10 @@ import { useCameraPermissions, CameraView, BarcodeScanningResult } from 'expo-ca
 import axios from 'axios';
 import api from '../api';
 import { ScanResultModal, ScanResult } from '../components/qr scanner/ScanModals';
-import { getConstrainedWidth } from '../lib/layout';
+import { getPhoneFrame } from '../lib/layout';
 
-const width = getConstrainedWidth();
+const { width, height } = getPhoneFrame();
+const boxSize = Math.min(width * 0.7, height * 0.4);
 
 interface ScanSuccessData {
   points: number;
@@ -194,7 +195,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   middleSection: {
-    height: width * 0.7,
+    height: boxSize,
     flexDirection: 'row',
   },
   maskSide: {
@@ -202,8 +203,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(64, 26, 121, 0.7)',
   },
   qrBox: {
-    width: width * 0.7,
-    height: width * 0.7,
+    width: boxSize,
+    height: boxSize,
     backgroundColor: 'transparent',
     position: 'relative',
     overflow: 'visible',

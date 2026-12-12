@@ -1,6 +1,6 @@
 import React from 'react';
-import { Image, TouchableOpacity, useWindowDimensions } from 'react-native';
-import { MAX_APP_WIDTH } from '../../lib/layout';
+import { Image, TouchableOpacity, } from 'react-native';
+import { MAX_APP_WIDTH, getPhoneFrame } from '../../lib/layout';
 import { AVATARS, getAvatarById, getCharacterIdFromUrl } from './avatarConfig';
 
 interface ProfileAvatarProps {
@@ -10,7 +10,7 @@ interface ProfileAvatarProps {
 }
 
 export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ avatarUrl, avatarId, onPress }) => {
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth } = getPhoneFrame();
   const scale = Math.min(windowWidth, MAX_APP_WIDTH, 393) / 393;
   const avatar = getAvatarById(avatarId || getCharacterIdFromUrl(avatarUrl)) ?? AVATARS[0];
   const LocalAvatar = avatar.component;

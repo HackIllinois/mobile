@@ -14,6 +14,7 @@ import * as Brightness from "expo-brightness";
 import { ShopItem } from "../../types";
 import CartItem from "./CartItem";
 import api from "../../api";
+import { usePhoneFrame } from "../../lib/layout";
 
 interface CartModalProps {
   visible: boolean;
@@ -119,7 +120,7 @@ export default function CartModal({
       }
     }
   };
-
+  const frame = usePhoneFrame();
   return (
     <Modal
       visible={visible}
@@ -127,7 +128,7 @@ export default function CartModal({
       transparent={true}
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, {width: frame.width, alignSelf: "center"}]}>
         <TouchableOpacity
           style={styles.backdrop}
           activeOpacity={1}

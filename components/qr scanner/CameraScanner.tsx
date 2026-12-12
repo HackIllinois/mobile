@@ -1,15 +1,15 @@
 import React, { useState, useRef, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Dimensions, Modal, Alert, PanResponder } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Modal, Alert, PanResponder } from 'react-native';
 import { CameraView, BarcodeScanningResult, scanFromURLAsync } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import ChooseImageButton from '../../assets/qr-scanner/choose-image-button.svg';
 import { ScanResult, ScanResultOverlay } from './ScanModals';
 import * as Haptics from 'expo-haptics';
-import { getConstrainedWidth } from '../../lib/layout';
+import { getPhoneFrame, usePhoneFrame } from '../../lib/layout';
 
-const { height } = Dimensions.get('window');
-const width = getConstrainedWidth();
+const { width, height } = getPhoneFrame();
+const boxSize = Math.min(width * 0.7, height * 0.4);
 
 interface CameraScannerViewProps {
   visible: boolean;
@@ -98,7 +98,7 @@ function CameraScannerView({
   const stableBarcodeHandler = useCallback((result: BarcodeScanningResult) => {
     onScannedRef.current(result);
   }, []);
-
+  const frame = usePhoneFrame();
   return (
     <Modal
       visible={visible}
@@ -106,7 +106,7 @@ function CameraScannerView({
       transparent={true}
       onRequestClose={onClose}
     >
-      <View style={styles.container}>
+      <View style={[styles.container, {width: frame.width, alignSelf: "center"}]}>
         {/* Backdrop - tap to dismiss */}
         <TouchableOpacity
           style={styles.backdrop}
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   middleSection: {
-    height: width * 0.7,
+    height: boxSize,
     flexDirection: 'row',
   },
   maskSide: {
@@ -280,8 +280,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(64, 26, 121, 0.7)',
   },
   qrBox: {
-    width: width * 0.7,
-    height: width * 0.7,
+    width: boxSize,
+    height: boxSize,
     backgroundColor: 'transparent',
     position: 'relative',
     overflow: 'visible',

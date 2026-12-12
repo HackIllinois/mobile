@@ -7,6 +7,7 @@ import {
   Pressable,
   ScrollView,
 } from "react-native";
+import { usePhoneFrame } from "../../lib/layout";
 
 export type MentorshipSession = {
   id: string;
@@ -71,7 +72,7 @@ export default function MentorDetailModal({
     onClose();
     onLoginPress?.();
   };
-
+  const frame = usePhoneFrame();
   return (
     <Modal
       visible={visible}
@@ -80,7 +81,7 @@ export default function MentorDetailModal({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, {width: frame.width, alignSelf: "center"}]}>
         <Pressable style={styles.backdropPressable} onPress={onClose} />
 
         <View style={styles.cardWrapper}>
