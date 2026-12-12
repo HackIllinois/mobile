@@ -2,20 +2,14 @@ import { useEffect, useRef } from "react";
 import { StyleSheet, Animated, Easing, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { MAX_APP_WIDTH, getPhoneFrame } from "../../../lib/layout";
-import Clouds from "../../../assets/onboarding/loading/clouds.svg";
-import TinyStars from "../../../assets/onboarding/loading/tiny stars.svg";
-import Astronaut from "../../../assets/onboarding/loading/astronaut.svg";
 import HackIllinoisText from "../../../assets/onboarding/loading/hackillinois-text.svg";
 
 type LoadingScreenProps = {
   onFinish: () => void;
-  progress: number; // 0 to 1
-  cloudX1: Animated.Value;
-  cloudX2: Animated.Value;
-  starOpacity: Animated.Value;
+  progress: number;
 };
 
-export default function LoadingScreen({ onFinish, progress, cloudX1, cloudX2, starOpacity }: LoadingScreenProps) {
+export default function LoadingScreen({ onFinish, progress }: LoadingScreenProps) {
   const { width: windowWidth, height } = getPhoneFrame();
   const width = Math.min(windowWidth, MAX_APP_WIDTH);
 
@@ -24,14 +18,6 @@ export default function LoadingScreen({ onFinish, progress, cloudX1, cloudX2, st
   const scaleWidth = (size: number) => (width / figmaWidth) * size;
   const scaleHeight = (size: number) => (height / figmaHeight) * size;
 
-  const CLOUDS_WIDTH = scaleWidth(669.17);
-  const CLOUDS_HEIGHT = scaleHeight(720.11);
-  const STARS_WIDTH = scaleWidth(499.59);
-  const STARS_HEIGHT = scaleHeight(614);
-  const ASTRONAUT_WIDTH = scaleWidth(270.8583068847656);
-  const ASTRONAUT_HEIGHT = scaleHeight(292);
-  const ASTRONAUT_TOP = scaleHeight(171);
-  const ASTRONAUT_LEFT = scaleWidth(62.15);
   const LOGO_WIDTH = scaleWidth(186);
   const LOGO_HEIGHT = scaleHeight(104);
   const LOGO_TOP = scaleHeight(476);
@@ -40,8 +26,6 @@ export default function LoadingScreen({ onFinish, progress, cloudX1, cloudX2, st
   const LOADING_BAR_TOP = height * 0.75;
 
   const fadeIn = useRef(new Animated.Value(0)).current;
-  const astronautY = useRef(new Animated.Value(0)).current;
-  const astronautRotate = useRef(new Animated.Value(0)).current;
   const textOpacity = useRef(new Animated.Value(0)).current;
   const loadingBarWidth = useRef(new Animated.Value(0)).current;
 
@@ -61,54 +45,6 @@ export default function LoadingScreen({ onFinish, progress, cloudX1, cloudX2, st
       easing: Easing.ease,
       useNativeDriver: true,
     }).start();
-
-    // Astronaut Floating
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(astronautY, {
-          toValue: -20,
-          duration: 2500,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(astronautY, {
-          toValue: 0,
-          duration: 2500,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
-
-    // Astronaut Rotating
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(astronautRotate, {
-          toValue: 1,
-          duration: 2000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(astronautRotate, {
-          toValue: 0,
-          duration: 2000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(astronautRotate, {
-          toValue: -1,
-          duration: 2000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(astronautRotate, {
-          toValue: 0,
-          duration: 2000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
   }, []);
 
   // Animate loading bar based on progress prop
@@ -125,10 +61,6 @@ export default function LoadingScreen({ onFinish, progress, cloudX1, cloudX2, st
     });
   }, [progress, onFinish]);
 
-  const astronautRotateInterpolate = astronautRotate.interpolate({
-    inputRange: [-1, 1],
-    outputRange: ["-3deg", "3deg"],
-  });
 
   const loadingBarWidthInterpolate = loadingBarWidth.interpolate({
     inputRange: [0, 1],
@@ -138,70 +70,11 @@ export default function LoadingScreen({ onFinish, progress, cloudX1, cloudX2, st
   return (
     <Animated.View style={{ flex: 1, opacity: fadeIn }}>
       <LinearGradient
-        colors={['#11104A', '#721984']}
+        colors={['#11104A', '#48331dff']}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={styles.container}
       >
-        {/* Background clouds */}
-        <Animated.View
-          style={[
-            styles.cloudsContainer,
-            {
-              top: height * 0.07,
-              left: -width * 0.39,
-              transform: [{ translateX: cloudX1 }]
-            },
-          ]}
-        >
-          <Clouds width={CLOUDS_WIDTH} height={CLOUDS_HEIGHT} />
-        </Animated.View>
-
-        {/* Second cloud layer */}
-        <Animated.View
-          style={[
-            styles.cloudsContainer,
-            {
-              top: height * 0.07,
-              left: -width * 0.39,
-              opacity: 0.5,
-              transform: [{ translateX: cloudX2 }]
-            },
-          ]}
-        >
-          <Clouds width={CLOUDS_WIDTH} height={CLOUDS_HEIGHT} />
-        </Animated.View>
-
-        {/* Stars */}
-        <Animated.View
-          style={[
-            styles.starsContainer,
-            {
-              top: height * 0.04,
-              left: -width * 0.12,
-              opacity: starOpacity
-            }
-          ]}
-        >
-          <TinyStars width={STARS_WIDTH} height={STARS_HEIGHT} />
-        </Animated.View>
-
-        {/* Astronaut */}
-        <Animated.View
-          style={{
-            position: 'absolute',
-            top: ASTRONAUT_TOP,
-            left: ASTRONAUT_LEFT,
-            width: ASTRONAUT_WIDTH,
-            height: ASTRONAUT_HEIGHT,
-            transform: [
-              { translateY: astronautY },
-              { rotate: astronautRotateInterpolate },
-            ],
-          }}
-        >
-          <Astronaut width={ASTRONAUT_WIDTH} height={ASTRONAUT_HEIGHT} />
-        </Animated.View>
 
         {/* HackIllinois logo */}
         <Animated.View
@@ -229,7 +102,7 @@ export default function LoadingScreen({ onFinish, progress, cloudX1, cloudX2, st
             ]}
           >
             <LinearGradient
-              colors={['#A315D6', '#FDAB60', '#A315D6']}
+              colors={['#6b442eff', '#FDAB60', '#fed06dff']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.loadingBarFill}
@@ -244,12 +117,6 @@ export default function LoadingScreen({ onFinish, progress, cloudX1, cloudX2, st
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  cloudsContainer: {
-    position: "absolute",
-  },
-  starsContainer: {
-    position: "absolute",
   },
   loadingBarContainer: {
     position: "absolute",
