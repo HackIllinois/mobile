@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Animated, Easing, View, StyleSheet, ImageBackground, useWindowDimensions } from "react-native";
+import { View, StyleSheet, ImageBackground, useWindowDimensions } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
@@ -8,7 +8,6 @@ import * as Notifications from "expo-notifications";
 import OnboardingScreens from "../components/onboarding/OnboardingScreen";
 import LoadingScreen from "../src/components/loading/LoadingScreen";
 import * as SecureStore from "expo-secure-store";
-import { AnimationProvider, useAnimations } from "../contexts/OnboardingAnimationContext";
 import { queryClient } from "../lib/queryClient";
 import { fetchEvents } from "../lib/fetchEvents";
 import { fetchShopItems, prefetchShopImages } from "../lib/fetchShopItems";
@@ -40,8 +39,6 @@ function RootLayoutContent() {
   const [showUpdateRequired, setShowUpdateRequired] = useState(false);
   const [versionGateChecked, setVersionGateChecked] = useState(false);
 
-  // Get shared animations from context
-  const { cloudX1, cloudX2, starOpacity } = useAnimations();
 
   const [fontsLoaded] = useFonts({
     'Tsukimi-Rounded-Bold': require('../assets/fonts/TsukimiRounded-Bold.ttf'),
@@ -190,7 +187,7 @@ function RootLayoutContent() {
   }
 
   if (showLoading) {
-    return <LoadingScreen onFinish={handleLoadingFinish} progress={loadingProgress} cloudX1={cloudX1} cloudX2={cloudX2} starOpacity={starOpacity} />;
+    return <LoadingScreen onFinish={handleLoadingFinish} progress={loadingProgress} />;
   }
 
   if (showOnboarding) {
@@ -206,80 +203,6 @@ function RootLayoutContent() {
       )}
     </Stack>
   );
-}
-
-// Component to initialize cloud animations once at app start
-// Animations run continuously in loops and never stop
-function AnimationInitializer() {
-  const { cloudX1, cloudX2, starOpacity } = useAnimations();
-
-  useEffect(() => {
-    // Start cloud 1 animation - loops forever
-    const cloud1Animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(cloudX1, {
-          toValue: 30,
-          duration: 8000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(cloudX1, {
-          toValue: 0,
-          duration: 8000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    cloud1Animation.start();
-
-    // Start cloud 2 animation - loops forever
-    const cloud2Animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(cloudX2, {
-          toValue: 40,
-          duration: 10000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(cloudX2, {
-          toValue: 0,
-          duration: 10000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    cloud2Animation.start();
-
-    // Start star opacity animation - loops forever
-    const starAnimation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(starOpacity, {
-          toValue: 0.4,
-          duration: 1000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(starOpacity, {
-          toValue: 0.8,
-          duration: 1000,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    starAnimation.start();
-
-    // Cleanup function to stop animations if component unmounts (won't happen in practice)
-    return () => {
-      cloud1Animation.stop();
-      cloud2Animation.stop();
-      starAnimation.stop();
-    };
-  }, []); // Empty dependency array - run once on mount and animations continue forever
-
-  return null;
 }
 
 import { MAX_APP_WIDTH, usePhoneFrame } from "../lib/layout";
@@ -305,17 +228,14 @@ export default function RootLayout() {
   if(isDuo && width > MAX_APP_WIDTH) return <DuoNotice/>;
   return (
     <ImageBackground 
-      source={require("../assets/duels/duels-background.png")} 
+      source={require("../assets/splash_screen.png")} 
       style={styles.backgroundImage}
       resizeMode="cover"
     >
       <View style={styles.outerContainer}>
         <View style={[styles.innerContainer, frame]}>
           <QueryClientProvider client={queryClient}>
-            <AnimationProvider>
-              <AnimationInitializer />
-              <RootLayoutContent />
-            </AnimationProvider>
+            <RootLayoutContent />
           </QueryClientProvider>
         </View>
       </View>
