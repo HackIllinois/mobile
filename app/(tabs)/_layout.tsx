@@ -87,28 +87,30 @@ export default function Layout() {
         </Tabs>
 
         {/* Header */}
-        <View style={[styles.headerRow, { top: insets.top, right: 10 + insets.right }]}>
-          {title ? (
-            <View style={{ marginTop: -6 }}>
-              <Text style={styles.headerTitle}>{title}</Text>
-            </View>
-          ) : (
-            <View />
-          )}
-          {isProfileScreen ? (
-            <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-              <LogoutButtonSvg width={70} height={28} />
-              <Text style={styles.logoutLabel}>LOGOUT</Text>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              accessibilityLabel="Profile"
-              onPress={handleProfilePress}
-            >
-              <ProfileSvg width={45} height={45} />
-            </TouchableOpacity>
-          )}
-        </View>
+        {pathname !== "/Home" && (
+          <View style={[styles.headerRow, { top: insets.top, right: 10 + insets.right }]}>
+            {title ? (
+              <View style={{ marginTop: -6 }}>
+                <Text style={styles.headerTitle}>{title}</Text>
+              </View>
+            ) : (
+              <View />
+            )}
+            {isProfileScreen ? (
+              <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+                <LogoutButtonSvg width={70} height={28} />
+                <Text style={styles.logoutLabel}>LOGOUT</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                accessibilityLabel="Profile"
+                onPress={handleProfilePress}
+              >
+                <ProfileSvg width={45} height={45} />
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
 
       </View>
   );

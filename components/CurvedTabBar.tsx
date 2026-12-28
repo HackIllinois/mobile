@@ -39,10 +39,10 @@ export const CurvedTabBar = ({
             key={name}
             onPress={() => navigateToTab(state.routes[routeIndex].key)}
             style={styles.tab}>
-              <View style={isFocused? styles.activeIcon : undefined}>
+              <View style={name === "Scan" ? styles.scanCircle : isFocused ? styles.activeIcon : undefined}>
                 <Icon
-                    width={38}
-                    height={38}
+                    width={name === "Scan" ? 54 : 38}
+                    height={name === "Scan" ? 54 : 38}
                     color={isFocused ? "#DF4F44" : "#8D8799"}
                 />
               </View>
@@ -59,9 +59,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#020006ff",
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255, 255, 255, 0.12)",
+    backgroundColor: "#b1b1b1",
   },
 
   tab: {
@@ -74,6 +72,17 @@ const styles = StyleSheet.create({
 
   activeIcon: {
     transform: [{ translateY: -5 }],
+  },
+
+  scanCircle: {
+    position: "absolute",
+    top: -47,
+    width: 94,
+    height: 94,
+    borderRadius: 47,
+    alignItems: "center",
+    paddingTop: 20,
+    backgroundColor: "#b1b1b1",
   },
 
   activeDot: {
