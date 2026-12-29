@@ -16,6 +16,6 @@ export default function Background({ children }: BackgroundProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#6c6c6cff',
+    backgroundColor: '#ffffff',
   },
 });

@@ -10,7 +10,6 @@ import { queryClient } from "../../lib/queryClient";
 import { fetchProfile, prefetchAvatarImage, loadCachedRoles, clearCachedRoles, hasNonProfileRole } from "../../lib/fetchProfile";
 
 const TITLE_MAP: Record<string, string> = {
-  "/Event": "SCHEDULE",
   "/Shop": "POINT SHOP",
   "/Scan": "SCANNER",
   "/Profile": "PROFILE",
@@ -87,7 +86,7 @@ export default function Layout() {
         </Tabs>
 
         {/* Header */}
-        {pathname !== "/Home" && (
+        {pathname !== "/Home" && pathname !== "/Event" && (
           <View style={[styles.headerRow, { top: insets.top, right: 10 + insets.right }]}>
             {title ? (
               <View style={{ marginTop: -6 }}>
@@ -106,7 +105,7 @@ export default function Layout() {
                 accessibilityLabel="Profile"
                 onPress={handleProfilePress}
               >
-                <ProfileSvg width={45} height={45} />
+                <ProfileSvg color="#fff" width={45} height={45} />
               </TouchableOpacity>
             )}
           </View>

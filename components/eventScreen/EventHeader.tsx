@@ -3,19 +3,12 @@ import { View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
 import { getPhoneFrame } from "../../lib/layout";
 
 const { width: SCREEN_WIDTH }= getPhoneFrame();
-const dayImage = require("../../assets/event/day.png");
-const selectedDayImage = require("../../assets/event/selectedDay.png");
-const savedEventsImage = require("../../assets/event/savedEventsFilter.png");
+const dayImage = require("../../assets/schedule/day-tab.png");
+const selectedDayImage = require("../../assets/schedule/day-tab-selected.png");
 
 // --- SIZING CONSTANTS ---
-const MAX_ITEM_SIZE = 130;
-const ITEM_SIZE = Math.min(SCREEN_WIDTH * 0.18, MAX_ITEM_SIZE); // Width of the day tabs
-
-
-// --- DYNAMIC FONT SIZES ---
-const FONT_DATE_NUM = ITEM_SIZE * 0.28; 
-const FONT_DAY_LABEL = ITEM_SIZE * 0.16; 
-const FONT_MAIN_LABEL = ITEM_SIZE * 0.22; 
+const ITEM_WIDTH = Math.min(SCREEN_WIDTH * 0.27, 104);
+const ITEM_HEIGHT = 59;
 
 // --- Types ---
 export interface EventDay {
@@ -28,25 +21,14 @@ interface EventHeaderProps {
   eventDays: EventDay[];
   selectedDay: string | null;
   setSelectedDay: (id: string | null) => void;
-  selectedSave: boolean;
-  setSaveValue: (val: boolean) => void;
-  scheduleMode?: 'events' | 'mentorship' | 'shifts';
 }
 
 export const EventHeader: React.FC<EventHeaderProps> = ({
   eventDays,
   selectedDay,
   setSelectedDay,
-  selectedSave,
-  setSaveValue,
-  scheduleMode = 'events', 
 }) => {
 
-  // 1. Determine how many items are visible
-  const showSavedButton = scheduleMode === 'events';
-  const itemCount = eventDays.length + (showSavedButton ? 1 : 0);
-  const gap = Math.max(0, (SCREEN_WIDTH - ITEM_SIZE * itemCount - 40) / Math.max(1, itemCount - 1));
-  
   const isToday = (d: Date) => {
     const today = new Date();
     return (
@@ -64,13 +46,9 @@ export const EventHeader: React.FC<EventHeaderProps> = ({
     }
   };
 
-  const handleSavePress = () => {
-    setSaveValue(!selectedSave);
-  };
-
   return (
     <View style={styles.container}>
-      <View style={[styles.tabs, { gap }]}>
+      <View style={styles.tabs}>
         {/* Render Date Buttons */}
         {eventDays.map((day) => {
           const isSelected = selectedDay === day.id;
@@ -78,15 +56,15 @@ export const EventHeader: React.FC<EventHeaderProps> = ({
           const [dayNum, weekDay] = day.label.split(' - '); 
 
           return (
-            <View key={day.id} style={[styles.dayWrapper, { width: ITEM_SIZE, height: ITEM_SIZE }]}>
+            <View key={day.id} style={[styles.dayWrapper, { width: ITEM_WIDTH, height: ITEM_HEIGHT }]}>
               {/* Background Layer */}
               <View style={styles.dayBackground}>
                 <Image 
                   source={isSelected? selectedDayImage : dayImage}
                   style={{
-                      width: ITEM_SIZE,
-                      height: ITEM_SIZE,
-                      resizeMode: "contain"
+                      width: ITEM_WIDTH,
+                      height: ITEM_HEIGHT,
+                      resizeMode: "stretch"
                     }}
                   />
               </View>
@@ -109,36 +87,6 @@ export const EventHeader: React.FC<EventHeaderProps> = ({
             </View>
           );
         })}
-
-        {/* Render "Saved" Button (Conditional) */}
-        {showSavedButton && (
-          <View style={[styles.dayWrapper, { width: ITEM_SIZE, height: ITEM_SIZE }]}>
-            <View style={styles.dayBackground}>
-               <Image
-                  source={savedEventsImage}
-                  style={{
-                    height: ITEM_SIZE,
-                    width: ITEM_SIZE,
-                    resizeMode: "contain"
-                  }}
-                  />
-            </View>
-
-            <TouchableOpacity
-              style={[
-                styles.dayButtonOverlay,
-                selectedSave && { 
-                  backgroundColor: 'rgba(0, 0, 0, 0.3)', 
-                }
-              ]}
-              onPress={handleSavePress} 
-              activeOpacity={0.7}
-            >
-              <Text style={[styles.textBase, styles.textBlack]}>Saved</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
       </View>
       
     </View>
@@ -147,14 +95,14 @@ export const EventHeader: React.FC<EventHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 10,
+    paddingVertical: 10,
     width: '100%',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
   },
   tabs: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center', // Centers the group if gap calculation is slightly off
+    justifyContent: 'space-between',
     width: '100%',
   },
   dayWrapper: {
@@ -185,21 +133,18 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   textBase: {
-    fontSize: FONT_MAIN_LABEL,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '600',
     textAlign: 'center',
   },
   dateText: {
-    fontSize: FONT_DATE_NUM,
-    fontWeight: '800',
-    lineHeight: FONT_DATE_NUM + 4, 
+    fontSize: 16,
+    fontWeight: '600',
     textAlign: 'center',
   },
   dayText: {
-    fontSize: FONT_DAY_LABEL,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    marginTop: -2, 
+    fontSize: 13,
+    marginTop: 2,
     textAlign: 'center',
   },
   textBlack: {
