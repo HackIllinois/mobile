@@ -7,15 +7,18 @@ import {
   RefreshControl,
   Pressable,
   TouchableOpacity,
-  Animated,
+  FlatList,
+  Image,
+  ImageBackground,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // --- Components ---
 import { EventHeader, EventDay } from '../../components/eventScreen/EventHeader';
-import EventTabs from '../../components/eventScreen/EventTabs'; 
+import EventTabs, { ScheduleView } from '../../components/eventScreen/EventTabs'; 
 import { EventCard } from '../../components/eventScreen/EventCard';
+import CalendarView from '../../components/eventScreen/CalendarView';
 
 
 import EventDetailModal from '../../components/eventScreen/EventDetailModal';
@@ -34,6 +37,9 @@ import { useStaffShifts } from '../../lib/fetchStaffShifts';
 import * as SecureStore from 'expo-secure-store';
 
 import { useLocalSearchParams, useRouter } from "expo-router";
+import ProfileSvg from '../../assets/profile.svg';
+import SavedIcon from '../../assets/schedule/bookmark-filled.svg';
+import UnsavedIcon from '../../assets/schedule/bookmark.svg';
 
 // --- Types ---
 type ScheduleMode = 'events' | 'mentorship' | 'shifts';
@@ -52,8 +58,6 @@ type MentorshipSession = {
 
 // --- Constants ---
 const { height } = getPhoneFrame();
-const HEADER_HEIGHT_EXPANDED = 145; 
-const TABS_HEIGHT = 60;
 
 
 
@@ -62,9 +66,7 @@ export default function EventScreen() {
   const params = useLocalSearchParams<{ focusEvent?: string; focusEventId?: string; focusRequestId?: string }>();
   const insets = useSafeAreaInsets();
   const [scheduleMode, setScheduleMode] = useState<ScheduleMode>('events');
-  
-  // Animation Values
-  const scrollY = useRef(new Animated.Value(0)).current;
+  const [view, setView] = useState<ScheduleView>('list');
   const flatListRef = useRef<any>(null);
 
   // --- Data Hooks ---
@@ -121,7 +123,6 @@ export default function EventScreen() {
   useEffect(() => {
     if (flatListRef.current) {
       flatListRef.current.scrollToOffset({ offset: 0, animated: false });
-      scrollY.setValue(0);
     }
   }, [selectedDay, selectedSave, scheduleMode]);
 
@@ -358,25 +359,27 @@ export default function EventScreen() {
   const renderMentorCard = (m: MentorshipSession) => {
     return (
       <>
-        <Pressable onPress={() => handleMentorPress(m)} style={styles.mentorCard}>
-          <View style={styles.mentorHeaderRow}>
-            <Text style={styles.mentorName} numberOfLines={2}>
-              {m.mentorName}
+        <Pressable onPress={() => handleMentorPress(m)}>
+          <ImageBackground source={require('../../assets/schedule/event-card.png')} style={styles.mentorCard} resizeMode="stretch">
+            <View style={styles.mentorHeaderRow}>
+              <Text style={styles.mentorName} numberOfLines={2}>
+                {m.mentorName}
+              </Text>
+
+              {!!m.track && (
+                <View style={styles.mentorTrackPill}>
+                  <Text style={styles.mentorTrackText}>{m.track}</Text>
+                </View>
+              )}
+            </View>
+
+            <Text style={styles.mentorInfo}>
+              {formatTime(m.startTime)} - {formatTime(m.endTime)}
             </Text>
+            <Text style={styles.mentorInfo}>{m.location}</Text>
 
-            {!!m.track && (
-              <View style={styles.mentorTrackPill}>
-                <Text style={styles.mentorTrackText}>{m.track}</Text>
-              </View>
-            )}
-          </View>
-
-          <Text style={styles.mentorInfo}>
-            {formatTime(m.startTime)} - {formatTime(m.endTime)}
-          </Text>
-          <Text style={styles.mentorInfo}>{m.location}</Text>
-
-          <Text style={styles.mentorMore}>Tap for details</Text>
+            <Text style={styles.mentorMore}>Tap for details</Text>
+          </ImageBackground>
         </Pressable>
       </>
     );
@@ -397,11 +400,9 @@ export default function EventScreen() {
     if (scheduleMode === 'events' || scheduleMode === 'shifts') {
       const ev = item as Event;
       return (
-        <View style={styles.eventWrapper}>
+        <View>
           {showDayHeader && (
-            <View style={styles.underlineContainer}>
-              <Text style={styles.dayHeader}>{dayHeaderText}</Text>
-            </View>
+            <Text style={styles.dayHeader}>{dayHeaderText}</Text>
           )}
           <EventCard
             event={ev}
@@ -417,82 +418,57 @@ export default function EventScreen() {
 
     const m = item as MentorshipSession;
     return (
-      <View style={{ marginBottom: 40, width: '100%', alignItems: 'center' }}>
+      <View style={{ marginHorizontal: 18, marginBottom: 18 }}>
         {showDayHeader && (
-          <View style={[styles.underlineContainer, { marginBottom: 20 }]}>
-            <Text style={styles.dayHeader}>{dayHeaderText}</Text>
-          </View>
+          <Text style={[styles.dayHeader, { marginLeft: 2 }]}>{dayHeaderText}</Text>
         )}
         {renderMentorCard(m)}
       </View>
     );
   };
 
-  const tabsTranslateY = scrollY.interpolate({
-    inputRange: [0, 80],
-    outputRange: [0, -TABS_HEIGHT],
-    extrapolate: "clamp",
-  });
-
-  const tabsOpacity = scrollY.interpolate({
-    inputRange: [0, 40],
-    outputRange: [1, 0],
-    extrapolate: "clamp",
-  });
-
-  const headerTranslateY = scrollY.interpolate({
-    inputRange: [0, 80],
-    outputRange: [0, -TABS_HEIGHT],
-    extrapolate: "clamp",
-  });
-
   // --- Loading/Error/Empty States ---
   const isLoading = (eventsLoading && scheduleMode === 'events') || (mentorsLoading && scheduleMode === 'mentorship') || (shiftsLoading && scheduleMode === 'shifts');
   const isError = (eventsError && scheduleMode === 'events') || (mentorsError && scheduleMode === 'mentorship') || (shiftsError && scheduleMode === 'shifts');
 
+  const noSavedEvents = selectedSave && view === 'list' && savedEventIds.size === 0;
+
   return (
     <Background>
-      <View style={[styles.container, { paddingTop: insets.top + 55 }]}>
-        {/* --- Sticky Header Section --- */}
-        <View style={[styles.stickyHeaderContainer, { top: insets.top + 45 }]}>
-          <Animated.View style={{
-            opacity: tabsOpacity,
-            transform: [{ translateY: tabsTranslateY }],
-          }}>
-              <EventTabs
-                activeTab={scheduleMode}
-                onTabPress={(mode) => {
-                  setScheduleMode(mode as ScheduleMode);
-                  setSaveValue(false);
-                  setSelectedDay(null);
-                }}
-                showShifts={isStaff}
-              />
-          </Animated.View>
-
-          <Animated.View style={{
-            transform: [{ translateY: headerTranslateY}],
-          }}>
-              <EventHeader
-                  eventDays={eventDays}
-                  selectedDay={selectedDay}
-                  setSelectedDay={setSelectedDay}
-                  selectedSave={selectedSave}
-                  setSaveValue={setSaveValue}
-                  scheduleMode={scheduleMode}
-              />
-          </Animated.View>
+      <View style={styles.container}>
+        <View style={[styles.header, { paddingTop: insets.top }]}>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>Schedule</Text>
+            <TouchableOpacity accessibilityLabel="Profile" onPress={() => router.push("/Profile")}>
+              <ProfileSvg width={41} height={41} color="#000" />
+            </TouchableOpacity>
+          </View>
+          <EventTabs
+            activeTab={scheduleMode}
+            onTabPress={(mode) => {
+              setScheduleMode(mode as ScheduleMode);
+              setSaveValue(false);
+              setSelectedDay(null);
+            }}
+            showShifts={isStaff}
+            view={view}
+            onViewPress={setView}
+          />
         </View>
+
+        {view === 'list' && !noSavedEvents && (
+          <EventHeader eventDays={eventDays} selectedDay={selectedDay} setSelectedDay={setSelectedDay} />
+        )}
 
         {/* --- Render Content Logic --- */}
         {isRefreshing ? (
              <View style={{ marginTop: 300 }}>
-                <ActivityIndicator size="large" color="#FFF" />
+                <ActivityIndicator size="large" color="#000" />
                 <Text style={styles.emptyText}>Loading...</Text>
               </View>
         ) : isLoading && filteredItems.length ===0 ? (
              <View style={{ marginTop: 300 }}>
-                 <ActivityIndicator size="large" color="#FFF" />
+                 <ActivityIndicator size="large" color="#000" />
                  <Text style={styles.emptyText}>Loading...</Text>
              </View>
         ) : isError ? (
@@ -502,29 +478,41 @@ export default function EventScreen() {
                     <Text style={styles.retryText}>Retry</Text>
                  </TouchableOpacity>
              </View>
+        ) : noSavedEvents ? (
+             <View style={styles.container}>
+                 <Text style={[styles.dayHeader, { marginTop: 20 }]}>Saved Events</Text>
+                 <View style={styles.emptyContainer}>
+                    <Image source={require('../../assets/schedule/tumbleweed.png')} style={styles.tumbleweed} />
+                    <Text style={styles.emptyText}>No saved events yet</Text>
+                    <Text style={styles.emptyMessage}>Events you save will show up here.</Text>
+                    <TouchableOpacity onPress={() => setSaveValue(false)} style={styles.retryButton}>
+                      <Text style={styles.retryText}>Browse Events</Text>
+                    </TouchableOpacity>
+                 </View>
+             </View>
+        ) : view === 'calendar' && activeItems.length > 0 ? (
+            <CalendarView
+                key={scheduleMode}
+                days={eventDays}
+                items={activeItems}
+                isFaded={(item) => selectedSave && 'eventId' in item && !savedEventIds.has(item.eventId)}
+                onPressItem={(item) => ('eventId' in item ? handleEventPress(item) : handleMentorPress(item))}
+                onRefresh={onRefresh}
+            />
         ) : (
-            <Animated.FlatList
+            <FlatList
                 ref={flatListRef}
                 data={filteredItems}
                 renderItem={renderEvent}
                 keyExtractor={(item: any) => item.eventId || item.id || item.name + item.startTime}
                 onScrollToIndexFailed={handleScrollToIndexFailed}
-                contentContainerStyle={[
-                    styles.listContent,
-                    { paddingTop: HEADER_HEIGHT_EXPANDED }
-                ]}
+                contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
-                onScroll={Animated.event(
-                  [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-                  { useNativeDriver: true },
-                )}
-                scrollEventThrottle={16}
                 refreshControl={
                     <RefreshControl
                         refreshing={isRefreshing}
                         onRefresh={onRefresh}
-                        tintColor="#00f0ff"
-                        progressViewOffset={HEADER_HEIGHT_EXPANDED}
+                        tintColor="#000"
                     />
                 }
                 
@@ -555,6 +543,15 @@ export default function EventScreen() {
                   </View>
                 }
             />
+        )}
+
+        {scheduleMode === 'events' && (
+          <Pressable style={styles.savedButton} accessibilityState={{ selected: selectedSave }} onPress={() => setSaveValue(!selectedSave)}>
+            <ImageBackground source={require('../../assets/schedule/saved-button.png')} style={styles.savedButtonBox}>
+              {selectedSave ? <SavedIcon width={24} height={24} /> : <UnsavedIcon width={24} height={24} />}
+              <Text style={styles.savedButtonText}>Saved</Text>
+            </ImageBackground>
+          </Pressable>
         )}
 
         {selectedEvent && (
@@ -591,49 +588,36 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   
-  stickyHeaderContainer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    zIndex: 100, 
-  },
+  header: { paddingLeft: 18, paddingRight: 15, paddingBottom: 11, gap: 13, backgroundColor: '#eaeaea' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { fontSize: 24, fontWeight: '700', color: '#000' },
+
+  savedButton: { position: 'absolute', right: 8, bottom: 10 },
+  savedButtonBox: { width: 103, height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  savedButtonText: { fontSize: 16, color: '#000' },
+
+  tumbleweed: { width: 124, height: 124, marginBottom: 20 },
+  emptyMessage: { fontSize: 14, color: '#000', marginTop: 8, marginBottom: 10 },
 
   listContent: {
     paddingBottom: 100, 
     minHeight: 800,
   },
   
-  eventWrapper: {
-    width: '100%',
-    alignItems: 'center',
-    marginBottom: 0, 
-  },
   
 
   // --- Day Header Style ---
   dayHeader: {
-    fontSize: 24,
-    color: '#FFFFFF',
-    textAlign: 'center',
-    fontWeight: '900',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    fontFamily: "Tsukimi-Rounded-Bold",
-  },
-  underlineContainer: {
-    alignSelf: 'center',           // Wraps width to content
-    borderBottomWidth: 2.5,          // Thicker line
-    borderBottomColor: 'rgb(255, 255, 255)',  // Your neon/theme color
+    fontSize: 16,
+    color: '#000',
+    fontWeight: '600',
+    marginLeft: 20,
+    marginBottom: 10,
   },
 
   // --- Mentor Card Styles ---
   mentorCard: {
-    width: '90%', 
-    borderRadius: 16,
-    padding: 18,
-    backgroundColor: 'rgba(135, 65, 134, 0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
+    padding: 20,
   },
   mentorHeaderRow: {
     flexDirection: 'row',
@@ -642,16 +626,16 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   mentorName: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#fffefeff',
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#000',
     flex: 1,
   },
   mentorTrackPill: {
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 100,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: '#e3e3e3',
     alignSelf: 'flex-start',
   },
   mentorTrackText: {
@@ -662,14 +646,12 @@ const styles = StyleSheet.create({
   mentorInfo: {
     marginTop: 8,
     fontSize: 16,
-    fontWeight: '600',
-    color: '#ffffffff',
+    color: '#000',
   },
   mentorMore: {
     marginTop: 10,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.9)',
-    fontWeight: '600',
+    color: '#515151',
   },
 
   // --- Empty / Loading States ---
@@ -680,18 +662,17 @@ const styles = StyleSheet.create({
     marginTop: height / 5,
   },
   emptyText: {
-    color: '#FFF',
+    color: '#000',
     fontSize: 18,
     textAlign: 'center',
-    fontFamily: "Tsukimi-Rounded-Bold",
-    fontWeight: "700"
+    fontWeight: "600"
   },
   retryButton: {
     marginTop: 10,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: '#840386',
-    borderRadius: 8,
+    backgroundColor: '#000',
+    borderRadius: 20,
   },
   retryText: {
     color: '#fff',

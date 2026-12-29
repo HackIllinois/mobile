@@ -10,9 +10,11 @@ import {
   Pressable, 
 } from 'react-native';
 import { Event } from '../../types';
-import Saved from "../../assets/event/Saved.svg";
-import Unsaved from "../../assets/event/Unsaved.svg";
+import Saved from "../../assets/schedule/bookmark-filled.svg";
+import Unsaved from "../../assets/schedule/bookmark.svg";
 import { usePhoneFrame } from "../../lib/layout";
+import MenuModal from './MenuModal';
+import { formatType } from './EventCard';
 
 interface FullScreenModalProps {
   visible: boolean;
@@ -34,6 +36,7 @@ const formatTime = (timestamp: number): string => {
 
 export default function EventDetailModal({ visible, event, onClose, handleSave, saved }: FullScreenModalProps) {
   const [isMapFullScreen, setIsMapFullScreen] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
   const frame = usePhoneFrame();
   if (!event) return null;
 
@@ -41,13 +44,12 @@ export default function EventDetailModal({ visible, event, onClose, handleSave, 
     <Modal
       visible={visible}
       transparent={true}
-      animationType="fade"
+      animationType="slide"
       onRequestClose={onClose}
     >
       <View style={[styles.backdrop, {width: frame.width, alignSelf: "center"}]}>
         <Pressable style={styles.backdropPressable} onPress={onClose} />
         
-        {/* WRAPPER: Max Width prevents stretching on iPad */}
         <View style={styles.cardWrapper}>
 
           {/* Main Content Card */}
@@ -58,7 +60,7 @@ export default function EventDetailModal({ visible, event, onClose, handleSave, 
                   <Text style={styles.closeText}>✕</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => handleSave(event.eventId)} style={styles.saveButton} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
-                  {saved ? <Saved height={45} /> : <Unsaved height={45} />}
+                  {saved ? <Saved width={24} height={24} /> : <Unsaved width={24} height={24} />}
               </TouchableOpacity>
             </View>
             <ScrollView showsVerticalScrollIndicator={false}> 
@@ -68,12 +70,15 @@ export default function EventDetailModal({ visible, event, onClose, handleSave, 
                     <Text style={styles.title}>
                       {event.name}
                     </Text>
-                    <View style={styles.pillPoints}>
-                      <Text style={styles.pillTextBlack}>{event.points || 0}pts</Text>
-                    </View>
-            
-                    <View style={styles.pillTrack}>
-                      <Text style={styles.pillTextWhite}>{event.eventType || 'General'}</Text>
+                    <View style={styles.pillRow}>
+                      <View style={styles.pill}>
+                        <Text style={styles.pillText}>{event.points || 0} pts</Text>
+                      </View>
+                      <TouchableOpacity style={styles.pill} disabled={event.eventType !== 'MEAL'} onPress={() => setMenuVisible(true)}>
+                        <Text style={styles.pillText}>
+                          {event.eventType === 'MEAL' ? 'Show Menu' : formatType(event.eventType || 'General')}
+                        </Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
 
@@ -102,8 +107,6 @@ export default function EventDetailModal({ visible, event, onClose, handleSave, 
                         style={styles.mapImage}
                         resizeMode="contain"
                     />
-                    <View style={styles.expandOverlay}>
-                    </View>
                   </TouchableOpacity>
                   <Text style={styles.expandText}>Tap To Enlarge</Text>
                 </View>
@@ -112,6 +115,8 @@ export default function EventDetailModal({ visible, event, onClose, handleSave, 
           </View>
         </View>
       </View>
+
+      <MenuModal visible={menuVisible} event={event} onClose={() => setMenuVisible(false)} />
 
       {/* Full Screen Map Modal */}
       {event.mapImageUrl && (
@@ -147,8 +152,7 @@ export default function EventDetailModal({ visible, event, onClose, handleSave, 
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)', 
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     alignItems: 'center',
   },
   backdropPressable: {
@@ -157,12 +161,8 @@ const styles = StyleSheet.create({
   
   // -- Main Layout Container --
   cardWrapper: {
-    width: '85%',
-    height: '70%',
-    maxWidth: 400, 
-    position: 'relative',
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: '100%',
+    height: '75%',
   },
 
 
@@ -171,9 +171,11 @@ const styles = StyleSheet.create({
   mainCard: {
     width: '100%',
     height: '100%', 
-    backgroundColor: '#e3e3e3',
-    borderRadius: 20,
-    padding: 24,
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    padding: 16,
+    boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.1)',
   },
   // -- Content Styles --
   buttonsContainer: {
@@ -210,62 +212,50 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '800',
+    fontSize: 20,
+    fontWeight: '600',
     color: '#000',
-    lineHeight: 30,
+    textAlign: 'center',
     includeFontPadding: false,
     flexShrink: 1,
   },
   // -- Pills --
-  pillPoints: {
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
+  pill: {
+    backgroundColor: '#e3e3e3',
+    borderRadius: 13,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
   },
-  pillTrack: {
-    backgroundColor: '#ababacff',
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    borderTopRightRadius: 10,
-    borderBottomRightRadius: 10,
+  pillRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
   },
-  pillTextBlack: { color: '#000', fontWeight: '800', fontSize: 13 },
-  pillTextWhite: { color: '#FFF', fontWeight: '800', fontSize: 13, textTransform: 'uppercase' },
+  pillText: { color: '#000', fontSize: 14 },
   infoText: {
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: 16,
     color: '#000',
-    marginBottom: 2,
+    textAlign: 'center',
+    marginBottom: 7,
   },
   descriptionLabel: {
     marginTop: 15,
-    fontSize: 15,
-    color: '#333',
+    fontSize: 14,
+    color: '#575757',
+    textAlign: 'center',
     lineHeight: 22,
   },
   mapContainer: {
     marginTop: 15,
     width: '100%',
     height: 200,
-    borderRadius: 12,    
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
+    borderRadius: 20,
+    backgroundColor: '#d9d9d9',
     overflow: 'hidden',
   },
   mapImage: {
     width: '100%',
     height: '100%',
-  },
-  expandOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0,0,0,0.1)',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    paddingBottom: 8,
   },
   expandText: {
     color: '#333',

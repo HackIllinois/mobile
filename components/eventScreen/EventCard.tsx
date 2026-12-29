@@ -1,26 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable, Dimensions, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TouchableOpacity, Image } from 'react-native';
 import { Event } from '../../types';
-import SavedIcon from '../../assets/event/Saved.svg';
-import UnsavedIcon from '../../assets/event/Unsaved.svg';
+import SavedIcon from '../../assets/schedule/bookmark-filled.svg';
+import UnsavedIcon from '../../assets/schedule/bookmark.svg';
 
-import { getPhoneFrame } from '../../lib/layout';
-
-const RegularEventCard = require('../../assets/event/EventCard.png');
-const ExpiredEvent = require('../../assets/event/ExpiredEventCard.png');
-const ActiveEvent = require('../../assets/event/ActiveEventCard.png');
-
-
-// --- SIZING LOGIC ---
-const { width: SCREEN_WIDTH } = getPhoneFrame();
-
-// 1. Define the width based on device screen (with margins)
-const CARD_MARGIN = 20;
-const CARD_WIDTH = Math.min(SCREEN_WIDTH - (CARD_MARGIN * 2), 450); // Cap at 450px for readability
-
-// 2. Define a fixed height so ALL cards are exactly the same size.
-//    200px is usually a good "ticket" height for Title + Pills + Time + Loc
-const CARD_HEIGHT = 200; 
+const EventCardImage = require('../../assets/schedule/event-card.png');
+const CARD_HEIGHT = 160;
 
 interface EventCardProps {
   event: Event;
@@ -30,6 +15,8 @@ interface EventCardProps {
   onShowMenu: (event: Event) => void;
   hideSave?: boolean;
 }
+
+export const formatType = (type: string) => type.charAt(0) + type.slice(1).toLowerCase();
 
 const formatTime = (timestamp: number): string => {
   const date = new Date(timestamp * 1000);
@@ -41,23 +28,6 @@ const formatTime = (timestamp: number): string => {
 };
 
 export function EventCard({ event, onPress, handleSave, saved, onShowMenu, hideSave = false }: EventCardProps) {
-  const DEBUG_MODE = false;
-  const now = DEBUG_MODE
-  ? new Date(2026, 1, 28, 19, 0, 0).getTime()  // Feb 28, 7:00 PM (month 1 = February)
-  : Date.now();
-
-  const startTimeMs = event.startTime * 1000;
-  const endTimeMs = event.endTime * 1000;
-
-  const expired = endTimeMs < now;
-  const active = !expired && startTimeMs <= now;
-  let CardBackground = RegularEventCard;
-  if (expired) {
-    CardBackground = ExpiredEvent;
-  } else if (active) {
-    CardBackground = ActiveEvent;
-  }
-
   return (
     <View style={styles.outerContainer}>
 
@@ -70,7 +40,7 @@ export function EventCard({ event, onPress, handleSave, saved, onShowMenu, hideS
         ]}
       >
         <Image
-          source={CardBackground}
+          source={EventCardImage}
           style={{
             width: "100%",
             height: "100%"
@@ -86,6 +56,7 @@ export function EventCard({ event, onPress, handleSave, saved, onShowMenu, hideS
             <Text
               key={event.eventId}
               numberOfLines={2}
+              adjustsFontSizeToFit
               ellipsizeMode="tail"
               style={styles.title}
             >
@@ -94,21 +65,21 @@ export function EventCard({ event, onPress, handleSave, saved, onShowMenu, hideS
 
             {/* Pill Row */}
             <View style={styles.pillRow}>
-               <View style={styles.pillPoints}>
-                 <Text style={styles.pillTextBlack}>{event.points || 0}pts</Text>
+               <View style={styles.pill}>
+                 <Text style={styles.pillText}>{event.points || 0} pts</Text>
                </View>
                {event.eventType === 'MEAL' ? (
                  <TouchableOpacity
-                   style={styles.pillTrack}
+                   style={styles.pill}
                    onPress={() => onShowMenu(event)}
                    activeOpacity={0.6}
                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                  >
-                   <Text style={styles.pillTextWhite}>Show Menu</Text>
+                   <Text style={styles.pillText}>Show Menu</Text>
                  </TouchableOpacity>
                ) : (
-                 <View style={styles.pillTrack}>
-                   <Text style={styles.pillTextWhite}>{event.eventType || 'General'}</Text>
+                 <View style={styles.pill}>
+                   <Text style={styles.pillText}>{formatType(event.eventType || 'General')}</Text>
                  </View>
                )}
             </View>
@@ -140,9 +111,9 @@ export function EventCard({ event, onPress, handleSave, saved, onShowMenu, hideS
             hitSlop={10}
             >
             {saved? (
-              <SavedIcon width={24} height={30} />
+              <SavedIcon width={24} height={24} />
             ) : (
-              <UnsavedIcon width={24} height={30} />
+              <UnsavedIcon width={24} height={24} />
             )}
           </Pressable>
         )}
@@ -153,23 +124,21 @@ export function EventCard({ event, onPress, handleSave, saved, onShowMenu, hideS
 
 const styles = StyleSheet.create({
   outerContainer: {
-    alignItems: 'center',
-    marginBottom: 10,
-    width: '100%',
+    marginHorizontal: 18,
+    marginBottom: 18,
   },
   // The Card itself
   cardWrapper: {
-    width: CARD_WIDTH,
     height: CARD_HEIGHT,
     position: 'relative', // Context for absolute children
   },
   // The save buttons
   saveButton: {
     position: "absolute",
-    top: 24,
+    top: 0,
     zIndex:3,
     width:44,
-    right: 10,
+    right: 2,
     height:44,
     justifyContent: "center",
     alignItems: "center",
@@ -186,42 +155,32 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 24, // Inner padding
-    paddingVertical: 20,
-    justifyContent: 'flex-start',
+    paddingHorizontal: 20, // Inner padding
+    paddingVertical: 12,
+    justifyContent: 'center',
   },
 
   // -- Typography --
   title: {
-    fontFamily: "Montserrat-Bold-700",
     fontSize: 20,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginBottom: 8,
-    maxWidth: '75%',
+    fontWeight: '600',
+    color: '#000',
+    marginBottom: 7,
+    maxWidth: '90%',
   },
   
   // -- Pills --
   pillRow: {
     flexDirection: 'row',
-    marginBottom: 8,
+    gap: 8,
   },
-  pillPoints: {
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
+  pill: {
+    backgroundColor: '#e3e3e3',
+    borderRadius: 13,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
   },
-  pillTrack: {
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    borderTopRightRadius: 10,
-    borderBottomRightRadius: 10,
-  },
-  pillTextBlack: { color: '#000', fontWeight: '800', fontSize: 13 },
-  pillTextWhite: { color: '#FFF', fontWeight: '800', fontSize: 13, textTransform: 'uppercase' },
+  pillText: { color: '#000', fontSize: 14 },
 
   // -- Info --
   bottomInfo: {
@@ -229,15 +188,11 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 16,
-    color: '#FFFFFF',
-    fontWeight: '600',
-    marginBottom: 4,
+    color: '#000',
+    marginBottom: 7,
   },
   locationText: {
-    fontSize: 14,
-    color: '#FFFFFF',
-    opacity: 0.9,
-    fontWeight: '500',
-    maxWidth: 300
+    fontSize: 16,
+    color: '#000',
   },
 });
